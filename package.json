@@ -1,0 +1,16 @@
+{
+  "name": "ii-pomoshnik",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Сайт со встроенным ИИ-ассистентом",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env dev-server.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.10.0"
+  }
+}

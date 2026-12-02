@@ -1,4 +1,4 @@
-// Local preview of the static site: http://localhost:3000 (this computer only).
+// Local preview of the static site in docs/: http://localhost:3000 (this computer only).
 // Run: npm run dev
 import http from "node:http";
 import { readFile } from "node:fs/promises";
@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PORT = Number(process.env.PORT) || 3000;
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "docs");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",

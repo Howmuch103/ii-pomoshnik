@@ -1,10 +1,9 @@
-// Local preview: serves public/ and /api/chat on http://localhost:3000 (this computer only).
-// Run: npm run dev   (reads the key from .env if that file exists)
+// Local preview of the static site: http://localhost:3000 (this computer only).
+// Run: npm run dev
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as chat from "./api/chat.js";
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
@@ -20,35 +19,8 @@ const TYPES = {
 
 http
   .createServer(async (req, res) => {
-    const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     try {
-      if (url.pathname === "/api/chat") {
-        const handler = chat[req.method];
-        if (!handler) {
-          res.writeHead(405).end();
-          return;
-        }
-        const aborter = new AbortController();
-        res.on("close", () => {
-          if (!res.writableFinished) aborter.abort();
-        });
-        const chunks = [];
-        for await (const c of req) chunks.push(c);
-        const headers = new Headers();
-        for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
-        const request = new Request(url, {
-          method: req.method,
-          headers,
-          body: req.method === "POST" ? Buffer.concat(chunks) : undefined,
-          signal: aborter.signal,
-        });
-        const response = await handler(request);
-        res.writeHead(response.status, Object.fromEntries(response.headers));
-        if (response.body) for await (const chunk of response.body) res.write(chunk);
-        res.end();
-        return;
-      }
-
+      const url = new URL(req.url, "http://localhost");
       const rel = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
       const file = path.normalize(path.join(ROOT, rel));
       if (!file.startsWith(ROOT + path.sep)) {
@@ -68,7 +40,4 @@ http
       }
     }
   })
-  .listen(PORT, "127.0.0.1", () => {
-    console.log(`Сайт: http://localhost:${PORT}`);
-    console.log(process.env.ANTHROPIC_API_KEY ? "Ключ API найден." : "Ключа API нет: чат покажет «не подключён».");
-  });
+  .listen(PORT, "127.0.0.1", () => console.log(`Сайт: http://localhost:${PORT}`));

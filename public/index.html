@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ИИ-помощник</title>
-<meta name="description" content="Встроенный ИИ-ассистент: пишет тексты, объясняет сложное, помогает с кодом и идеями.">
+<meta name="description" content="Как ИИ-помощник отвечает на вопросы: тексты, объяснения, код и идеи. Демонстрация с готовыми примерами.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,9 +12,9 @@
 /*
 VOICE: уверенный, технический, без лишнего — как хороший продукт.
 IDEA: сайт ведёт себя как приборная панель — главное на первом экране работает.
-PICTURE: живой чат с ИИ занимает половину первого экрана, на нём стоит 3D-робот (Blender).
+PICTURE: окно чата с демонстрацией ответов занимает половину первого экрана, на нём стоит 3D-робот (Blender).
 COLOUR and TYPE: кобальт #1240e0, белый, чёрный, бледные зоны #eef2ff; Space Grotesk + Inter.
-LAYOUT: узкая полоса навигации, заголовок, затем чат с роботом; ниже — возможности с 3D-предметами, как это работает, подвал.
+LAYOUT: узкая полоса навигации, заголовок и примеры вопросов, рядом чат с роботом; ниже — возможности с 3D-предметами, как пользоваться, подвал.
 */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9ecf7);--mute:light-dark(#4a5068,#9aa3c0);--zone:light-dark(#eef2ff,#121833);--line:light-dark(#d6ddf5,#232b4d);--tile:light-dark(#dfe7ff,#26336b);--co:#1240e0;--co2:light-dark(#1240e0,#6f8dff);--me:light-dark(#1240e0,#2a52f0)}
 *{box-sizing:border-box;min-width:0}
@@ -34,28 +34,25 @@ h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;text-wrap:balance;font-weig
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--zone);color:var(--ink);border-radius:10px;cursor:pointer;text-align:left}
 .chip:hover{border-color:var(--co2)}
-button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+.chip[aria-pressed=true]{border-color:var(--co2);box-shadow:inset 0 0 0 1px var(--co2)}
+.chip:disabled{cursor:default;opacity:.6}
+button:focus-visible,a:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
 .stage{display:flex;flex-direction:column}
 .bot{display:block;width:clamp(150px,17vw,210px);height:auto;aspect-ratio:1;margin:0 clamp(12px,3vw,40px) -20px auto;transform-origin:47% 92%}
 .stage:has(.typing) .bot{animation:nod 1.6s ease-in-out infinite}
 @keyframes nod{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
 .chat{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--zone);display:flex;flex-direction:column;height:min(500px,66vh);min-height:400px;box-shadow:0 18px 40px -24px rgba(18,64,224,.45)}
 .bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
-.dot{width:10px;height:10px;border-radius:50%;background:#1fbf75;flex:none}
-.dot.off{background:#c0c4d0}
-.bar small{font-weight:400;color:var(--mute);margin-left:auto}
+.tag{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--co2);border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:2px 10px}
+.bar .ghost{margin-left:auto}
 .log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
 .m{max-width:86%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .m.ai{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
 .m.me{background:var(--me);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.m.err{border-color:#d33;color:light-dark(#a11,#ff8a8a)}
-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-textarea{flex:1;font:inherit;font-size:16px;resize:none;height:52px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.send{font:inherit;font-weight:600;min-width:96px;min-height:48px;border:0;border-radius:10px;background:var(--co);color:#fff;cursor:pointer}
-.send:disabled{opacity:.55;cursor:default}
+.hint{padding:14px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.hint .up{display:none}
 .ghost{font:inherit;font-size:14px;background:none;border:0;color:var(--mute);cursor:pointer;min-height:32px}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.sr{position:absolute;left:-9999px}
 h2{font-size:32px;line-height:1.1;margin-bottom:24px;text-wrap:balance}
 .zone{background:var(--zone)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
@@ -74,38 +71,34 @@ footer p{margin:0;opacity:.9}
 .typing::after{content:"▍";animation:b 1s steps(1) infinite}
 @keyframes b{50%{opacity:0}}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hint .left{display:none}.hint .up{display:inline}}
 @media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}.card{display:grid;grid-template-columns:116px minmax(0,1fr);grid-template-rows:auto 1fr}.pic{grid-row:1/3;padding:8px}.card h3{margin:16px 16px 4px}.card p{margin:0 16px 16px}}
 @media(prefers-reduced-motion:reduce){.typing::after,.stage:has(.typing) .bot{animation:none}.pic img{transition:none}.card:hover .pic img{transform:none}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><span class="logo">ИИ-помощник</span><a href="#features">Возможности</a><a href="#how">Как это работает</a><a href="#chat-start">Попробовать</a></div></nav>
+<nav><div class="wrap"><span class="logo">ИИ-помощник</span><a href="#features">Возможности</a><a href="#how">Как пользоваться</a><a href="#demo">Примеры</a></div></nav>
 
-<section class="band hero" id="chat-start"><div class="wrap">
+<section class="band hero" id="demo"><div class="wrap">
   <div>
-    <h1>Спросите что угодно — ИИ ответит за секунды</h1>
-    <p class="lead">Встроенный ассистент пишет тексты, объясняет сложное, помогает с кодом и идеями. Начните с примера или задайте свой вопрос.</p>
+    <h1>Посмотрите, как ИИ-помощник отвечает на вопросы</h1>
+    <p class="lead">Ассистент пишет тексты, объясняет сложное, помогает с кодом и идеями. Выберите пример — ответ напечатается так же, как в настоящем чате.</p>
     <div class="chips" id="chips">
-      <button class="chip" type="button">Придумай 5 названий для кофейни</button>
-      <button class="chip" type="button">Объясни, что такое нейросеть, простыми словами</button>
-      <button class="chip" type="button">Напиши вежливое письмо о переносе встречи</button>
-      <button class="chip" type="button">Составь план изучения Python на месяц</button>
+      <button class="chip" type="button" data-id="cafe" aria-pressed="false">Придумай 5 названий для кофейни</button>
+      <button class="chip" type="button" data-id="nn" aria-pressed="false">Объясни, что такое нейросеть, простыми словами</button>
+      <button class="chip" type="button" data-id="mail" aria-pressed="false">Напиши вежливое письмо о переносе встречи</button>
+      <button class="chip" type="button" data-id="python" aria-pressed="false">Составь план изучения Python на месяц</button>
     </div>
-    <p class="note">Ответы генерирует Claude. Проверяйте важные факты. Не отправляйте в чат пароли и личные данные.</p>
+    <p class="note">Это демонстрация: ответы подготовлены заранее, на сайте нет подключения к ИИ и ничего никуда не отправляется.</p>
   </div>
   <div class="stage">
     <img class="bot" src="renders/robot.webp" width="1000" height="1000" alt="Робот-помощник машет рукой">
-    <div class="chat" aria-label="Чат с ИИ">
-      <div class="bar"><span class="dot" id="dot"></span><span>Ассистент</span><small id="status">подключение…</small><button class="ghost" id="clear" type="button">Очистить</button></div>
+    <div class="chat" aria-label="Пример диалога с ассистентом">
+      <div class="bar"><span>Ассистент</span><span class="tag">Демо</span><button class="ghost" id="clear" type="button">Очистить</button></div>
       <div class="log" id="log" aria-live="polite">
-        <div class="m ai">Привет! Я ИИ-ассистент этого сайта. Чем помочь?</div>
+        <div class="m ai">Привет! Я ИИ-помощник. Выберите пример вопроса, и я покажу, как отвечаю.</div>
       </div>
-      <form id="f">
-        <label for="q" class="sr">Ваш вопрос</label>
-        <textarea id="q" placeholder="Напишите вопрос…" rows="1" maxlength="4000"></textarea>
-        <button class="send" id="send" type="submit">Отправить</button>
-      </form>
+      <div class="hint"><span class="left">Выберите пример вопроса слева.</span><span class="up">Выберите пример вопроса выше.</span></div>
     </div>
   </div>
 </div></section>
@@ -121,70 +114,91 @@ footer p{margin:0;opacity:.9}
 </div></section>
 
 <section class="band" id="how"><div class="wrap">
-  <h2>Как это работает</h2>
+  <h2>Как пользоваться</h2>
   <ol class="steps">
-    <li><div><b>Вы пишете вопрос</b>Свободным языком, как человеку.</div></li>
-    <li><div><b>Запрос уходит к модели Claude</b>Сервер сайта передаёт историю диалога, чтобы ассистент помнил контекст.</div></li>
-    <li><div><b>Ответ появляется по мере генерации</b>Текст печатается в реальном времени — не нужно ждать конца.</div></li>
+    <li><div><b>Выберите пример вопроса</b>Четыре задачи: название, объяснение, письмо и учебный план.</div></li>
+    <li><div><b>Посмотрите ответ</b>Текст печатается в окне чата, как в живом диалоге.</div></li>
+    <li><div><b>Сравните разные задачи</b>Каждый пример показывает свой тип помощи: от идей до планов.</div></li>
   </ol>
 </div></section>
 
-<footer class="band"><div class="wrap"><p>ИИ-помощник · стартовая версия сайта</p><p>Работает на Claude</p></div></footer>
+<footer class="band"><div class="wrap"><p>ИИ-помощник · демонстрационная версия сайта</p><p>Примеры ответов подготовлены заранее</p></div></footer>
 
 <script>
 {
-const log=document.getElementById('log'),q=document.getElementById('q'),send=document.getElementById('send'),
-      st=document.getElementById('status'),dot=document.getElementById('dot'),f=document.getElementById('f');
-const MAX_CHARS=4000,MAX_HISTORY=20;
-let hist=[],busy=false,ready=false,ctrl=null;
+const ANSWERS={
+  cafe:`Вот пять названий для кофейни:
+- Зерно и пар — про сам кофе и процесс.
+- Утренний ритуал — для места, куда заходят перед работой.
+- Пенка — коротко, тепло, легко запомнить.
+- Две ложки — по-домашнему, подходит для кофейни с выпечкой.
+- Кофейный угол — для маленького уютного зала.
+
+Если расскажете, где будет кофейня и для кого она, подберу названия точнее.`,
+  nn:`Нейросеть — это программа, которая учится на примерах, а не по заранее написанным правилам.
+
+Представьте, что ребёнку показывают тысячи фотографий кошек и собак. Со временем он сам начинает их различать, хотя никто не объяснял ему признаки по пунктам. Нейросеть учится похоже: смотрит на огромное количество примеров и постепенно подстраивает внутренние настройки, пока не начнёт угадывать правильно.
+
+Так работают распознавание лиц в телефоне, переводчики и чат-ассистенты вроде меня.`,
+  mail:`Тема: Перенос встречи
+
+Здравствуйте, Анна!
+
+К сожалению, не смогу встретиться в четверг в 15:00, как мы договаривались. Прошу прощения за неудобство.
+
+Могу предложить другое время: пятница в 11:00 или понедельник после 14:00. Если ни один вариант не подходит, напишите, когда вам удобно, — подстроюсь.
+
+Спасибо за понимание!
+С уважением,
+Иван`,
+  python:`План изучения Python на месяц (по 1 часу в день):
+
+Неделя 1 — основы
+- переменные, числа, строки, ввод и вывод;
+- условия if и циклы for, while.
+
+Неделя 2 — структуры данных
+- списки, словари, множества;
+- функции и область видимости.
+
+Неделя 3 — практика
+- работа с файлами и обработка ошибок;
+- модули и стандартная библиотека.
+
+Неделя 4 — свой проект
+- небольшая программа: список дел, викторина или бот-калькулятор;
+- код на GitHub и разбор ошибок.
+
+Совет: решайте каждый день хотя бы одну маленькую задачу.`
+};
+const log=document.getElementById('log'),chips=document.getElementById('chips');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run=0;
 const add=(cls,text)=>{const d=document.createElement('div');d.className='m '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
-const offline=t=>{ready=false;st.textContent=t;dot.classList.add('off')};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const lock=on=>chips.querySelectorAll('.chip').forEach(c=>c.disabled=on);
 
-fetch('/api/chat',{cache:'no-store'})
-  .then(r=>r.ok?r.json():Promise.reject(new Error(r.status)))
-  .then(d=>{if(d.configured){ready=true;st.textContent='онлайн';dot.classList.remove('off')}else offline('не подключён')})
-  .catch(()=>offline('недоступен'));
-
-async function ask(text){
-  text=text.trim();if(!text||busy)return;
-  if(!ready){add('ai err','ИИ ещё не подключён к этому сайту. Попробуйте позже.');return}
-  if(text.length>MAX_CHARS){add('ai err',`Сообщение слишком длинное: максимум ${MAX_CHARS} символов.`);return}
-  busy=true;send.disabled=true;q.value='';
-  add('me',text);hist.push({role:'user',content:text});
-  const out=add('ai typing','');ctrl=new AbortController();
-  let got='',err='',note='';
-  try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},
-      body:JSON.stringify({messages:hist.slice(-MAX_HISTORY)}),signal:ctrl.signal});
-    if(!r.ok||!r.body){const e=await r.json().catch(()=>({}));throw new Error(e.error||'Не удалось получить ответ. Попробуйте ещё раз.')}
-    const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buf='';
-    for(;;){
-      const {value,done}=await reader.read();if(done)break;
-      buf+=value;let i;
-      while((i=buf.indexOf('\n'))>=0){
-        const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;
-        let m;try{m=JSON.parse(line)}catch{continue}
-        if(typeof m.t==='string'){got+=m.t;out.textContent=got;log.scrollTop=log.scrollHeight}
-        else if(m.error)err=String(m.error);
-        else if(m.note)note=String(m.note);
-      }
-    }
-    if(err)throw new Error(err);
-    if(!got)throw new Error('Ассистент не дал ответа. Попробуйте переформулировать вопрос.');
-    if(note)out.textContent=got+'\n\n('+note+')';
-    hist.push({role:'assistant',content:got});
-  }catch(e){
-    if(e.name==='AbortError'){out.remove();return}
-    hist.pop();
-    out.classList.add('err');
-    out.textContent=(got?got+'\n\n':'')+(e.message||'Не удалось получить ответ. Попробуйте ещё раз.');
-  }finally{out.classList.remove('typing');busy=false;send.disabled=false;ctrl=null;q.focus()}
+async function show(btn){
+  const id=++run;
+  chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c===btn)));
+  lock(true);
+  add('me',btn.textContent);
+  const out=add('ai typing','');
+  const text=ANSWERS[btn.dataset.id]||'';
+  if(reduce){out.textContent=text}
+  else{
+    await wait(450);
+    for(let i=0;i<text.length&&id===run;i+=3){out.textContent=text.slice(0,i+3);log.scrollTop=log.scrollHeight;await wait(18)}
+  }
+  if(id!==run)return;
+  out.classList.remove('typing');log.scrollTop=log.scrollHeight;lock(false);
 }
-f.addEventListener('submit',e=>{e.preventDefault();ask(q.value)});
-q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(q.value)}});
-document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)ask(b.textContent)});
-document.getElementById('clear').addEventListener('click',()=>{if(ctrl)ctrl.abort();hist=[];log.innerHTML='';add('ai','Диалог очищен. Задайте новый вопрос.')});
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&!b.disabled)show(b)});
+document.getElementById('clear').addEventListener('click',()=>{
+  run++;lock(false);log.innerHTML='';
+  chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  add('ai','Диалог очищен. Выберите другой пример.');
+});
 }
 </script>
 </body>
